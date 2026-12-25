@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="manifest" href="./manifest.json" />
+    <meta name="theme-color" content="#0b0d14" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Report Issue — RoadGuard AI</title>
+    <link rel="stylesheet" href="./styles/tokens.css" />
+    <link rel="stylesheet" href="./styles/layout.css" />
+  </head>
+  <body class="subpage">
+    <header class="navbar" data-nav></header>
+
+    <section class="page-header">
+      <div class="hero-eyebrow">Citizen Dispatch</div>
+      <h1 class="hero-title">Report a Hazard</h1>
+      <div class="hero-divider"></div>
+    </section>
+
+    <main class="panel">
+      <form id="report-form" class="form-grid">
+        <div class="form-row">
+          <div class="field">
+            <label for="issue-type">Issue Type</label>
+            <select id="issue-type" required>
+              <option value="Pothole">Pothole</option>
+              <option value="Road Crack">Road Crack</option>
+              <option value="Waterlogging">Waterlogging</option>
+              <option value="Broken Streetlight">Broken Streetlight</option>
+              <option value="Missing Sign / Barrier">Missing Sign / Barrier</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="severity">Severity</label>
+            <select id="severity" required>
+              <option value="Low">Low</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="High">High</option>
+              <option value="Critical">Critical</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="location">Location / Landmark</label>
+          <div class="location-bar">
+            <input
+              type="text"
+              id="location"
+              placeholder="e.g. Knowledge Park III main road, near gate 2"
+              required
+            />
+            <button type="button" id="gps-btn" class="btn">Use GPS</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="notes">Description</label>
+          <textarea
+            id="notes"
+            placeholder="Describe size, lane affected, or safety risk..."
+            required
+          ></textarea>
+        </div>
+
+        <div class="field">
+          <label for="photo">Photo Evidence (optional)</label>
+          <div class="photo-row">
+            <button type="button" id="openCameraBtn" class="btn">Take Road Photo</button>
+            <input type="file" id="photo" accept="image/*" />
+          </div>
+          <img id="photo-preview" class="photo-preview" alt="Uploaded road hazard preview" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+          Submit Report
+        </button>
+      </form>
+
+      <div id="status-banner" class="status-banner"></div>
+    </main>
+
+    <!-- Road Photo Capture Popup -->
+    <div id="cameraModal" class="camera-modal" style="display:none;">
+      <div class="camera-card">
+        <h3>Capture Road Photo</h3>
+
+        <video id="camVideo" class="camera-view" autoplay playsinline></video>
+        <canvas id="camCanvas" style="display:none;"></canvas>
+        <img id="camPreview" class="camera-view" alt="Captured preview" style="display:none;" />
+
+        <div class="camera-actions">
+          <button type="button" id="captureBtn" class="btn btn-primary">Capture</button>
+          <button type="button" id="retakeBtn" class="btn" style="display:none;">Retake</button>
+          <button type="button" id="usePhotoBtn" class="btn btn-primary" style="display:none;">Use Photo</button>
+          <label class="btn">
+            Upload File
+            <input type="file" id="fallbackFileInput" accept="image/*" capture="environment" style="display:none;" />
+          </label>
+          <button type="button" id="closeCamBtn" class="btn camera-close">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./js/nav.js"></script>
+    <script src="./js/ui-fx.js"></script>
+    <script src="./js/storage.js"></script>
+    <script src="./js/proximity-alerts.js"></script>
+    <script src="./js/report.js"></script>
+  </body>
+</html>

@@ -1,0 +1,53 @@
+/* Black & Red dark theme tokens */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces, darkest to most raised */
+  --bg: #080708;
+  --surface-1: #110e10;
+  --surface-2: #191417;
+  --surface-3: #241b20;
+  --field: #0d0a0c;
+  --glass: rgba(20, 14, 17, 0.78);
+
+  /* Text */
+  --text: #f5eef0;
+  --muted: #b6a4aa;
+
+  /* Accent: actions and focus (crimson/red) */
+  --accent: #ff4d5a;
+  --accent-hover: #ff707a;
+  --accent-text: #ffffff;
+  --accent-gradient: linear-gradient(110deg, #b91c1c 0%, #ef4444 52%, #ff5a66 100%);
+
+  /* Signal: active tab / brand badge (crimson/red) */
+  --signal: #dc2626;
+  --signal-text: #ffffff;
+
+  /* Ambient glow tints (black & red mesh) */
+  --glow-blue: rgba(220, 38, 38, 0.22);
+  --glow-indigo: rgba(153, 27, 27, 0.20);
+  --glow-violet: rgba(239, 68, 68, 0.16);
+  --glow-teal: rgba(127, 29, 29, 0.16);
+
+  /* Severity and status */
+  --tone-green: #6ee7a8;
+  --tone-amber: #fca5a5;
+  --tone-red: #ff6b78;
+  --tone-crimson: #ef4444;
+  --tone-blue: #ff5a66;
+
+  /* Lines, radii, depth */
+  --border: rgba(255, 92, 108, 0.18);
+  --border-strong: rgba(255, 92, 108, 0.44);
+  --radius-s: 10px;
+  --radius-m: 16px;
+  --radius-l: 24px;
+  --radius-pill: 999px;
+  --shadow-1: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 6px 20px rgba(4, 1, 2, 0.45);
+  --shadow-2: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 24px 60px rgba(4, 1, 2, 0.68);
+  --halo: 0 8px 28px rgba(220, 38, 38, 0.34);
+
+  --font-display: "Google Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
