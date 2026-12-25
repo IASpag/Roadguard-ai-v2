@@ -100,4 +100,21 @@
         <div class="camera-actions">
           <button type="button" id="captureBtn" class="btn btn-primary">Capture</button>
           <button type="button" id="retakeBtn" class="btn" style="display:none;">Retake</button>
-          <button type="button" id
+          <button type="button" id="usePhotoBtn" class="btn btn-primary" style="display:none;">Use Photo</button>
+          <label class="btn">
+            Upload File
+            <input type="file" id="fallbackFileInput" accept="image/*" capture="environment" style="display:none;" />
+          </label>
+          <button type="button" id="closeCamBtn" class="btn camera-close">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./js/nav.js"></script>
+    <script src="./js/ui-fx.js"></script>
+    <script src="./js/storage.js"></script>
+    <script src="./js/proximity-alerts.js"></script>
+    <script src="./js/report.js"></script>
+  </body>
+</html>
