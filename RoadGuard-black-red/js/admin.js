@@ -1,7 +1,6 @@
 const statsEl = document.getElementById("admin-stats");
 const rowsEl = document.getElementById("admin-rows");
 const filterEl = document.getElementById("status-filter");
-const clearAllBtn = document.getElementById("clear-all-btn");
 
 function renderStats(reports) {
   const total = reports.length;
@@ -28,7 +27,7 @@ async function renderTable() {
   if (visible.length === 0) {
     rowsEl.innerHTML = `
       <tr>
-        <td colspan="6" style="color: var(--muted); text-align: center; padding: 28px;">
+        <td colspan="5" style="color: var(--muted); text-align: center; padding: 28px;">
           No reports found.
         </td>
       </tr>
@@ -54,9 +53,6 @@ async function renderTable() {
             <option value="Resolved" ${r.status === "Resolved" ? "selected" : ""}>Resolved</option>
           </select>
         </td>
-        <td>
-          <button class="btn btn-danger" type="button" data-delete="${r.id}">Delete</button>
-        </td>
       </tr>
     `
     )
@@ -70,20 +66,7 @@ rowsEl.addEventListener("change", async (e) => {
   await renderTable();
 });
 
-rowsEl.addEventListener("click", async (e) => {
-  const id = e.target.getAttribute("data-delete");
-  if (!id) return;
-  await window.RoadGuardStorage.remove(id);
-  await renderTable();
-});
-
 filterEl.addEventListener("change", renderTable);
-
-clearAllBtn.addEventListener("click", async () => {
-  if (!confirm("Delete ALL reports for ALL users?")) return;
-  await window.RoadGuardStorage.clearAll();
-  await renderTable();
-});
 
 renderTable();
 
