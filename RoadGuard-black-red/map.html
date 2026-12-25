@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <link rel="manifest" href="./manifest.json" />
-    <meta name="theme-color" content="#0b0d14" />
+    <meta name="theme-color" content="#dc2626" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Hazard Map — RoadGuard AI</title>
@@ -35,16 +35,13 @@
           <button type="button" id="map-seed-btn" class="btn">Seed Sample Reports</button>
           <button type="button" id="map-fit-btn" class="btn">Fit Hazards</button>
         </div>
+        <button type="button" class="btn hazard-alerts-btn" onclick="window.RoadGuardProximity.start()">
+          Enable Hazard Alerts
+        </button>
       </div>
 
-      <div id="map-status-note" class="status-banner" role="status" aria-live="polite"></div>
-
-      <div
-        id="roadguard-map"
-        style="display:block; width:100%; height:480px; min-height:400px; background:#e5e7eb;"
-        aria-label="Interactive road hazard map"
-      ></div>
-
+      <div id="map-status-note" class="status-banner"></div>
+      <div id="roadguard-map"></div>
       <div id="reports-list" style="margin-top:16px;"></div>
     </main>
 
@@ -52,15 +49,7 @@
       src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
       crossorigin=""
     ></script>
-    <script>
-      if (typeof L === "undefined") {
-        const note = document.getElementById("map-status-note");
-        if (note) {
-          note.textContent =
-            "Leaflet failed to load from unpkg.com. Check internet access or ad-blocker.";
-        }
-      }
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="./js/nav.js"></script>
     <script src="./js/ui-fx.js"></script>
     <script src="./js/storage.js"></script>
