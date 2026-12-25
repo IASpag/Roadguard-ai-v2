@@ -1,4 +1,4 @@
-const SUPABASE_URL = "https://aovchtulaolzjjhiyqfw.supabase.co/rest/v1/";
+const SUPABASE_URL = "https://aovchtulaolzjjhiyqfw.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_xiPKYXsGskDARgCd5hrl3g_whvUQAZd";
 const ROADGUARD_STORAGE_KEY = "roadguard_reports_v1";
 
