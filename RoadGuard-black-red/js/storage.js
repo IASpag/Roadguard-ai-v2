@@ -1,5 +1,5 @@
-const SUPABASE_URL = "https://YOUR_PROJECT_ID.supabase.co";
-const SUPABASE_ANON_KEY = "YOUR_ANON_PUBLIC_KEY";
+const SUPABASE_URL = "https://aovchtulaolzjjhiyqfw.supabase.co/rest/v1/";
+const SUPABASE_ANON_KEY = "sb_publishable_xiPKYXsGskDARgCd5hrl3g_whvUQAZd";
 const ROADGUARD_STORAGE_KEY = "roadguard_reports_v1";
 
 const isConfigured =
