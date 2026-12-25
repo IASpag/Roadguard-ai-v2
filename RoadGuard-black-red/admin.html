@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <link rel="manifest" href="./manifest.json" />
-<meta name="theme-color" content="#0b0d14" />
+    <meta name="theme-color" content="#dc2626" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Admin Console — RoadGuard AI</title>
@@ -21,13 +21,13 @@
     <main class="admin-shell">
       <section class="admin-stats" id="admin-stats"></section>
       <div class="admin-actions">
-  <button id="seed-samples-btn" class="btn" type="button">Seed Sample Reports</button>
-  <button id="export-json-btn" class="btn" type="button">Export JSON</button>
-  <label class="btn import-label" tabindex="0" role="button" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.querySelector('input').click(); }">
-    Import JSON
-    <input id="import-json-input" type="file" accept="application/json" hidden />
-  </label>
-</div>
+        <button id="seed-samples-btn" class="btn" type="button">Seed Sample Reports</button>
+        <button id="export-json-btn" class="btn" type="button">Export JSON</button>
+        <label class="btn import-label" tabindex="0" role="button" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.querySelector('input').click(); }">
+          Import JSON
+          <input id="import-json-input" type="file" accept="application/json" hidden />
+        </label>
+      </div>
 
       <div class="admin-toolbar">
         <select id="status-filter" class="status-select">
@@ -59,6 +59,7 @@
       </div>
     </main>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="./js/nav.js"></script>
     <script src="./js/ui-fx.js"></script>
     <script src="./js/storage.js"></script>
