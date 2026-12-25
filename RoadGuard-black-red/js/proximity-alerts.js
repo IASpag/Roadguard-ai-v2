@@ -2,6 +2,7 @@
   const RADIUS_M = 200;
   let watchId = null;
   let bannerEl = null;
+  let cachedReports = [];
 
   function distanceMeters(lat1, lng1, lat2, lng2) {
     if ([lat1, lng1, lat2, lng2].some((v) => !Number.isFinite(v))) return Infinity;
@@ -18,8 +19,9 @@
   function ensureBanner() {
     if (bannerEl) return bannerEl;
     bannerEl = document.createElement("div");
-    bannerEl.style.cssText =
-      "position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;display:none;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-radius:14px;background:#141214;color:#f5f5f5;border:2px solid #dc2626;font-family:system-ui,sans-serif;font-size:14px;box-shadow:0 12px 32px rgba(0,0,0,0.55);";
+    bannerEl.className = "rg-banner";
+    bannerEl.setAttribute("role", "alert");
+    bannerEl.style.display = "none";
 
     const text = document.createElement("span");
     text.className = "rg-text";
@@ -27,8 +29,7 @@
     const btn = document.createElement("button");
     btn.type = "button";
     btn.textContent = "Dismiss";
-    btn.style.cssText =
-      "background:#dc2626;color:#ffffff;border:none;border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer;";
+    btn.className = "btn";
     btn.onclick = () => {
       bannerEl.style.display = "none";
     };
@@ -38,18 +39,21 @@
     return bannerEl;
   }
 
-  function getReports() {
-    if (window.RoadGuardStorage?.getAll) return window.RoadGuardStorage.getAll();
-    try {
-      return JSON.parse(localStorage.getItem("roadguard_reports_v1") || "[]");
-    } catch {
-      return [];
+  async function refreshReports() {
+    if (window.RoadGuardStorage?.getAll) {
+      cachedReports = await window.RoadGuardStorage.getAll();
+    } else {
+      try {
+        cachedReports = JSON.parse(localStorage.getItem("roadguard_reports_v1") || "[]");
+      } catch {
+        cachedReports = [];
+      }
     }
   }
 
   function checkLocation(lat, lng) {
     let closest = null;
-    for (const r of getReports()) {
+    for (const r of cachedReports) {
       if (!r || r.status === "Resolved") continue;
       const dist = distanceMeters(lat, lng, Number(r.lat), Number(r.lng));
       if (dist <= RADIUS_M && (!closest || dist < closest.dist)) {
@@ -69,49 +73,28 @@
     el.style.display = "flex";
   }
 
-  function startWatch() {
+  async function startWatch() {
+    await refreshReports();
     if (!navigator.geolocation || watchId !== null) return;
     watchId = navigator.geolocation.watchPosition(
       (pos) => checkLocation(pos.coords.latitude, pos.coords.longitude),
-      (err) => {
-        if (err && err.code === err.PERMISSION_DENIED) {
-          stopWatch();
-        }
-      },
-      { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
+      () => {},
+      { enableHighAccuracy: true, maximumAge: 3000, timeout: 15000 }
     );
-  }
-
-  function stopWatch() {
-    if (watchId !== null) {
-      navigator.geolocation.clearWatch(watchId);
-      watchId = null;
-    }
-    if (bannerEl) bannerEl.style.display = "none";
   }
 
   window.RoadGuardProximity = {
     start: startWatch,
-    stop: stopWatch,
-    simulateAt(lat, lng) {
+    refresh: refreshReports,
+    async simulateAt(lat, lng) {
+      await refreshReports();
       checkLocation(Number(lat), Number(lng));
     }
   };
 
   window.addEventListener("DOMContentLoaded", () => {
-    if (location.protocol === "file:") return;
-
-    if (navigator.permissions?.query) {
-      navigator.permissions
-        .query({ name: "geolocation" })
-        .then((res) => {
-          if (res.state !== "denied") {
-            startWatch();
-          }
-        })
-        .catch(() => startWatch());
-    } else {
-      startWatch();
-    }
+    refreshReports();
+    setInterval(refreshReports, 30000);
+    startWatch();
   });
 })();
