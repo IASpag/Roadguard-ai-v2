@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <link rel="manifest" href="./manifest.json" />
-    <meta name="theme-color" content="#0b0d14" />
+    <meta name="theme-color" content="#dc2626" />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Report Issue — RoadGuard AI</title>
@@ -19,6 +19,12 @@
     </section>
 
     <main class="panel">
+      <div class="panel-actions">
+        <button type="button" class="btn hazard-alerts-btn" onclick="window.RoadGuardProximity.start()">
+          Enable Hazard Alerts
+        </button>
+      </div>
+
       <form id="report-form" class="form-grid">
         <div class="form-row">
           <div class="field">
@@ -94,20 +100,4 @@
         <div class="camera-actions">
           <button type="button" id="captureBtn" class="btn btn-primary">Capture</button>
           <button type="button" id="retakeBtn" class="btn" style="display:none;">Retake</button>
-          <button type="button" id="usePhotoBtn" class="btn btn-primary" style="display:none;">Use Photo</button>
-          <label class="btn">
-            Upload File
-            <input type="file" id="fallbackFileInput" accept="image/*" capture="environment" style="display:none;" />
-          </label>
-          <button type="button" id="closeCamBtn" class="btn camera-close">Close</button>
-        </div>
-      </div>
-    </div>
-
-    <script src="./js/nav.js"></script>
-    <script src="./js/ui-fx.js"></script>
-    <script src="./js/storage.js"></script>
-    <script src="./js/proximity-alerts.js"></script>
-    <script src="./js/report.js"></script>
-  </body>
-</html>
+          <button type="button" id
