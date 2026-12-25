@@ -1,16 +1,7 @@
-const STORAGE_KEY = "roadguard_reports_v1";
 const statsEl = document.getElementById("admin-stats");
 const rowsEl = document.getElementById("admin-rows");
 const filterEl = document.getElementById("status-filter");
 const clearAllBtn = document.getElementById("clear-all-btn");
-
-function loadReports() {
-  return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-}
-
-function saveReports(reports) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
-}
 
 function renderStats(reports) {
   const total = reports.length;
@@ -26,8 +17,8 @@ function renderStats(reports) {
   `;
 }
 
-function renderTable() {
-  const reports = loadReports();
+async function renderTable() {
+  const reports = await window.RoadGuardStorage.getAll();
   const filter = filterEl.value;
   renderStats(reports);
 
@@ -72,32 +63,26 @@ function renderTable() {
     .join("");
 }
 
-rowsEl.addEventListener("change", (e) => {
+rowsEl.addEventListener("change", async (e) => {
   const id = e.target.getAttribute("data-id");
   if (!id) return;
-
-  const reports = loadReports().map((r) =>
-    r.id === id ? { ...r, status: e.target.value } : r
-  );
-  saveReports(reports);
-  renderTable();
+  await window.RoadGuardStorage.updateStatus(id, e.target.value);
+  await renderTable();
 });
 
-rowsEl.addEventListener("click", (e) => {
+rowsEl.addEventListener("click", async (e) => {
   const id = e.target.getAttribute("data-delete");
   if (!id) return;
-
-  const reports = loadReports().filter((r) => r.id !== id);
-  saveReports(reports);
-  renderTable();
+  await window.RoadGuardStorage.remove(id);
+  await renderTable();
 });
 
 filterEl.addEventListener("change", renderTable);
 
-clearAllBtn.addEventListener("click", () => {
-  if (!confirm("Delete all saved reports from this browser?")) return;
-  localStorage.removeItem(STORAGE_KEY);
-  renderTable();
+clearAllBtn.addEventListener("click", async () => {
+  if (!confirm("Delete ALL reports for ALL users?")) return;
+  await window.RoadGuardStorage.clearAll();
+  await renderTable();
 });
 
 renderTable();
@@ -106,21 +91,21 @@ const seedBtn = document.getElementById("seed-samples-btn");
 const exportBtn = document.getElementById("export-json-btn");
 const importInput = document.getElementById("import-json-input");
 
-seedBtn?.addEventListener("click", () => {
-  RoadGuardStorage.seedSamples(true);
-  renderTable();
+seedBtn?.addEventListener("click", async () => {
+  await window.RoadGuardStorage.seedSamples();
+  await renderTable();
 });
 
 exportBtn?.addEventListener("click", () => {
-  RoadGuardStorage.exportJSON();
+  window.RoadGuardStorage.exportJSON();
 });
 
 importInput?.addEventListener("change", async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
   try {
-    await RoadGuardStorage.importJSON(file, { replace: false });
-    renderTable?.();
+    await window.RoadGuardStorage.importJSON(file);
+    await renderTable();
   } catch (err) {
     alert(`Import failed: ${err.message}`);
   } finally {
