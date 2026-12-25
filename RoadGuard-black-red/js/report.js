@@ -5,7 +5,6 @@ const photoInput = document.getElementById("photo");
 const photoPreview = document.getElementById("photo-preview");
 const statusBanner = document.getElementById("status-banner");
 
-// Camera modal elements
 const openCameraBtn = document.getElementById("openCameraBtn");
 const cameraModal = document.getElementById("cameraModal");
 const camVideo = document.getElementById("camVideo");
@@ -17,14 +16,11 @@ const usePhotoBtn = document.getElementById("usePhotoBtn");
 const fallbackFileInput = document.getElementById("fallbackFileInput");
 const closeCamBtn = document.getElementById("closeCamBtn");
 
-const STORAGE_KEY = "roadguard_reports_v1";
-
 let latestPhotoDataUrl = "";
 let pendingCapturedDataUrl = "";
 let latestCoords = { lat: null, lng: null };
 let cameraStream = null;
 
-// Grab GPS coordinates + reverse-geocode area name
 gpsBtn.addEventListener("click", () => {
   if (!navigator.geolocation) {
     showStatus("Geolocation is not supported by your browser.");
@@ -65,20 +61,17 @@ async function reverseGeocodeArea(lat, lng) {
     if (!res.ok) return "";
     const data = await res.json();
     const addr = data.address || {};
-
     const parts = [
       addr.road || addr.pedestrian || addr.neighbourhood,
       addr.suburb || addr.village || addr.town || addr.city_district,
-      addr.city || addr.state_district,
+      addr.city || addr.state_district
     ].filter(Boolean);
-
     return parts.slice(0, 3).join(", ") || data.display_name || "";
   } catch {
     return "";
   }
 }
 
-// Preview uploaded image (compressed to stay small in localStorage)
 photoInput.addEventListener("change", async () => {
   const file = photoInput.files[0];
   if (!file) {
@@ -86,7 +79,6 @@ photoInput.addEventListener("change", async () => {
     photoPreview.style.display = "none";
     return;
   }
-
   try {
     latestPhotoDataUrl = await fileToCompressedDataUrl(file);
     photoPreview.src = latestPhotoDataUrl;
@@ -96,7 +88,6 @@ photoInput.addEventListener("change", async () => {
   }
 });
 
-// Open camera popup
 openCameraBtn?.addEventListener("click", async () => {
   pendingCapturedDataUrl = "";
   resetModalPreviewState();
@@ -110,7 +101,7 @@ openCameraBtn?.addEventListener("click", async () => {
   try {
     cameraStream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: { ideal: "environment" } },
-      audio: false,
+      audio: false
     });
     camVideo.srcObject = cameraStream;
   } catch {
@@ -118,7 +109,6 @@ openCameraBtn?.addEventListener("click", async () => {
   }
 });
 
-// Capture frame from live video
 captureBtn?.addEventListener("click", () => {
   if (!camVideo.videoWidth || !camVideo.videoHeight) {
     showStatus("Camera is not ready yet. Try Upload File.");
@@ -133,7 +123,7 @@ captureBtn?.addEventListener("click", () => {
   const ctx = camCanvas.getContext("2d");
   ctx.drawImage(camVideo, 0, 0, camCanvas.width, camCanvas.height);
 
-  pendingCapturedDataUrl = camCanvas.toDataURL("image/jpeg", 0.75);
+  pendingCapturedDataUrl = camCanvas.toDataURL("image/jpeg", 0.72);
   camPreview.src = pendingCapturedDataUrl;
 
   camVideo.style.display = "none";
@@ -143,16 +133,13 @@ captureBtn?.addEventListener("click", () => {
   usePhotoBtn.style.display = "inline-block";
 });
 
-// Retake photo
 retakeBtn?.addEventListener("click", () => {
   pendingCapturedDataUrl = "";
   resetModalPreviewState();
 });
 
-// Accept captured/fallback photo into the form
 usePhotoBtn?.addEventListener("click", () => {
   if (!pendingCapturedDataUrl) return;
-
   latestPhotoDataUrl = pendingCapturedDataUrl;
   photoInput.value = "";
   photoPreview.src = latestPhotoDataUrl;
@@ -160,15 +147,12 @@ usePhotoBtn?.addEventListener("click", () => {
   closeCameraModal();
 });
 
-// Fallback file input inside popup
 fallbackFileInput?.addEventListener("change", async () => {
   const file = fallbackFileInput.files[0];
   if (!file) return;
-
   try {
     pendingCapturedDataUrl = await fileToCompressedDataUrl(file);
     camPreview.src = pendingCapturedDataUrl;
-
     camVideo.style.display = "none";
     camPreview.style.display = "block";
     captureBtn.style.display = "none";
@@ -179,7 +163,6 @@ fallbackFileInput?.addEventListener("change", async () => {
   }
 });
 
-// Close popup & stop camera stream
 closeCamBtn?.addEventListener("click", closeCameraModal);
 cameraModal?.addEventListener("click", (e) => {
   if (e.target === cameraModal) closeCameraModal();
@@ -210,7 +193,7 @@ function resetModalPreviewState() {
   usePhotoBtn.style.display = "none";
 }
 
-function fileToCompressedDataUrl(file, maxWidth = 960, quality = 0.75) {
+function fileToCompressedDataUrl(file, maxWidth = 960, quality = 0.72) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(reader.error);
@@ -232,9 +215,10 @@ function fileToCompressedDataUrl(file, maxWidth = 960, quality = 0.75) {
   });
 }
 
-// Save report via RoadGuardStorage (with localStorage fallback)
-form.addEventListener("submit", (e) => {
+form.addEventListener("submit", async (e) => {
   e.preventDefault();
+  const submitBtn = form.querySelector('button[type="submit"]');
+  if (submitBtn) submitBtn.disabled = true;
 
   const report = {
     id: `RG-${Date.now().toString().slice(-6)}`,
@@ -246,33 +230,23 @@ form.addEventListener("submit", (e) => {
     notes: document.getElementById("notes").value.trim(),
     photo: latestPhotoDataUrl,
     status: "Open",
-    createdAt: new Date().toISOString(),
+    created_at: new Date().toISOString()
   };
 
   try {
-    if (window.RoadGuardStorage) {
-      const existing = window.RoadGuardStorage.getAll();
-      existing.unshift(report);
-      window.RoadGuardStorage.saveAll(existing);
-    } else {
-      const existing = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      existing.unshift(report);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
-    }
-  } catch {
-    showStatus(
-      "Storage limit reached (often from large photos). Try a smaller photo or export/clear old reports."
-    );
-    return;
+    await window.RoadGuardStorage.add(report);
+    form.reset();
+    latestPhotoDataUrl = "";
+    latestCoords = { lat: null, lng: null };
+    photoPreview.style.display = "none";
+    photoPreview.removeAttribute("src");
+    showStatus(`Report ${report.id} saved and synced for all users!`);
+  } catch (err) {
+    console.error(err);
+    showStatus(`Could not save report: ${err.message || "Check connection or Supabase keys."}`);
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
   }
-
-  form.reset();
-  latestPhotoDataUrl = "";
-  latestCoords = { lat: null, lng: null };
-  photoPreview.style.display = "none";
-  photoPreview.removeAttribute("src");
-
-  showStatus(`Report ${report.id} saved! Open the Map or Admin page to view it.`);
 });
 
 function showStatus(message) {
